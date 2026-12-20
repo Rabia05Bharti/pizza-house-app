@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchAdminOrders, updateOrderStatusThunk } from '../redux/orderSlice';
-import { RefreshCw, CheckCircle, Clock, ChefHat, PackageCheck, AlertCircle, Phone, MapPin, IndianRupee, Download, HardDrive, Settings, Printer, Trash2, Zap } from 'lucide-react';
+import { RefreshCw, CheckCircle, Clock, ChefHat, PackageCheck, AlertCircle, Phone, MapPin, IndianRupee, Download, HardDrive, Settings, Printer, Trash2, Zap, UtensilsCrossed } from 'lucide-react';
 import { printThermalReceipt } from '../utils/thermalPrinter';
+import AdminMenuManager from './AdminMenuManager';
 
 export default function AdminDashboard() {
   const dispatch = useDispatch();
   const orders = useSelector((state) => state.order.adminOrders);
+  const menuItemCount = useSelector((state) => state.menu.items.length);
+  const [activeTab, setActiveTab] = useState('orders'); // 'orders' | 'menu'
   const [filterStatus, setFilterStatus] = useState('All');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [systemId, setSystemId] = useState(localStorage.getItem('pizza_house_system_id') || 'System-1');
@@ -168,48 +171,84 @@ export default function AdminDashboard() {
             />
           </div>
 
-          {/* Download System Data JSON */}
-          <button
-            onClick={handleDownloadSystemDataJSON}
-            className="flex items-center space-x-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-2 rounded-xl text-xs font-bold transition-all"
-            title="Download JSON data file for this system"
-          >
-            <Download className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Download Data (.JSON)</span>
-          </button>
+          {/* Order-specific controls */}
+          {activeTab === 'orders' && (
+            <>
+              {/* Download System Data JSON */}
+              <button
+                onClick={handleDownloadSystemDataJSON}
+                className="flex items-center space-x-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-2 rounded-xl text-xs font-bold transition-all"
+                title="Download JSON data file for this system"
+              >
+                <Download className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Download Data (.JSON)</span>
+              </button>
 
-          {/* Download CSV Report */}
-          <button
-            onClick={handleDownloadSystemDataCSV}
-            className="flex items-center space-x-1.5 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 px-3 py-2 rounded-xl text-xs font-bold transition-all"
-            title="Export CSV Sales Spreadsheet"
-          >
-            <Download className="w-3.5 h-3.5 text-sky-600" />
-            <span>Export CSV</span>
-          </button>
+              {/* Download CSV Report */}
+              <button
+                onClick={handleDownloadSystemDataCSV}
+                className="flex items-center space-x-1.5 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 px-3 py-2 rounded-xl text-xs font-bold transition-all"
+                title="Export CSV Sales Spreadsheet"
+              >
+                <Download className="w-3.5 h-3.5 text-sky-600" />
+                <span>Export CSV</span>
+              </button>
 
-          {/* Clear Test Orders */}
-          <button
-            onClick={handleClearAllOrders}
-            className="flex items-center space-x-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-2 rounded-xl text-xs font-bold transition-all"
-            title="Clear test orders stored on this device"
-          >
-            <Trash2 className="w-3.5 h-3.5 text-rose-600" />
-            <span>Clear Queue</span>
-          </button>
+              {/* Clear Test Orders */}
+              <button
+                onClick={handleClearAllOrders}
+                className="flex items-center space-x-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-2 rounded-xl text-xs font-bold transition-all"
+                title="Clear test orders stored on this device"
+              >
+                <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                <span>Clear Queue</span>
+              </button>
 
-          <button
-            onClick={handleManualRefresh}
-            className="flex items-center space-x-2 bg-white hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold transition-all shadow-2xs"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-rose-600' : ''}`} />
-            <span>Refresh</span>
-          </button>
+              <button
+                onClick={handleManualRefresh}
+                className="flex items-center space-x-2 bg-white hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold transition-all shadow-2xs"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-rose-600' : ''}`} />
+                <span>Refresh</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
 
-      {/* Metrics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      {/* Primary Admin View Tabs */}
+      <div className="flex items-center gap-2 border-b border-slate-200 pb-4 mb-6 overflow-x-auto">
+        <button
+          onClick={() => setActiveTab('orders')}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-black transition-all shrink-0 ${
+            activeTab === 'orders'
+              ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
+              : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
+          }`}
+        >
+          <ChefHat className="w-4 h-4" />
+          <span>Orders & Kitchen ({totalOrders})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('menu')}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-black transition-all shrink-0 ${
+            activeTab === 'menu'
+              ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
+              : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
+          }`}
+        >
+          <UtensilsCrossed className="w-4 h-4" />
+          <span>Manage Menu ({menuItemCount})</span>
+        </button>
+      </div>
+
+      {activeTab === 'menu' ? (
+        <AdminMenuManager />
+      ) : (
+        <>
+          {/* Metrics Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Total Orders</span>
@@ -385,6 +424,8 @@ export default function AdminDashboard() {
             </div>
           ))}
         </div>
+      )}
+        </>
       )}
 
     </div>

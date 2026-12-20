@@ -26,7 +26,7 @@ export default function App() {
   const menuItems = useMemo(() => {
     if (!Array.isArray(allMenuItems)) return [];
     return allMenuItems.filter(item => {
-      if (!item) return false;
+      if (!item || item.isAvailable === false) return false;
       const matchCategory = selectedCategory === 'All' || item.category === selectedCategory;
       const matchSearch = !searchQuery || 
         (item.name && item.name.toLowerCase().includes(searchQuery.toLowerCase())) || 

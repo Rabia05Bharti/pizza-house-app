@@ -7,15 +7,30 @@ const API = axios.create({
   }
 });
 
-export const fetchMenu = async (category = 'All', search = '') => {
+export const fetchMenu = async (category = 'All', search = '', includeUnavailable = false) => {
   const response = await API.get('/menu', {
-    params: { category, search }
+    params: includeUnavailable ? { category, search, includeUnavailable: true } : { category, search }
   });
   return response.data;
 };
 
 export const fetchCategories = async () => {
   const response = await API.get('/menu/categories');
+  return response.data;
+};
+
+export const createMenuItemApi = async (itemData) => {
+  const response = await API.post('/menu', itemData);
+  return response.data;
+};
+
+export const updateMenuItemApi = async (id, itemData) => {
+  const response = await API.put(`/menu/${id}`, itemData);
+  return response.data;
+};
+
+export const deleteMenuItemApi = async (id) => {
+  const response = await API.delete(`/menu/${id}`);
   return response.data;
 };
 

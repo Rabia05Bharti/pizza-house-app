@@ -1,13 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Plus, Check } from 'lucide-react';
 
 export default function SizeSelectorModal({ item, isOpen, onClose, onConfirm }) {
-  if (!isOpen || !item) return null;
-
   const [selectedSize, setSelectedSize] = useState(
-    item.hasSizes && item.sizes && item.sizes.length > 0 ? item.sizes[0].size : 'Regular'
+    item?.hasSizes && item?.sizes && item.sizes.length > 0 ? item.sizes[0].size : 'Regular'
   );
   const [selectedToppings, setSelectedToppings] = useState([]);
+
+  useEffect(() => {
+    if (isOpen && item?.hasSizes && Array.isArray(item.sizes) && item.sizes.length > 0) {
+      const stillValid = item.sizes.some(s => s.size === selectedSize);
+      if (!stillValid) {
+        setSelectedSize(item.sizes[0].size);
+      }
+    }
+  }, [isOpen, item, selectedSize]);
+
+  if (!isOpen || !item) return null;
 
   // Calculate dynamic price based on size and extra toppings
   const currentSizeObj = item.sizes ? item.sizes.find(s => s.size === selectedSize) : null;
